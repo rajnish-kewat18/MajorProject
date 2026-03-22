@@ -1,0 +1,142 @@
+{
+  "image_size": 256,
+  "num_classes": 5,
+  "class_names": [
+    "Building",
+    "Land",
+    "Vegetation",
+    "Water",
+    "Unlabeled"
+  ],
+  "aerovision_names": [
+    "Building",
+    "Barren",
+    "Forest",
+    "Water",
+    "Background"
+  ],
+  "dataset": "DeepGlobe Land Cover Classification Dataset",
+  "kaggle_source": "balraj98/deepglobe-land-cover-classification-dataset",
+  "mask_colors": [
+    [
+      0,
+      255,
+      255
+    ],
+    [
+      255,
+      255,
+      0
+    ],
+    [
+      0,
+      255,
+      0
+    ],
+    [
+      0,
+      0,
+      255
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "deepglobe_color_map": [
+    {
+      "rgb": [
+        0,
+        255,
+        255
+      ],
+      "deepglobe_label": "Urban land",
+      "aerovision_index": 0
+    },
+    {
+      "rgb": [
+        255,
+        255,
+        0
+      ],
+      "deepglobe_label": "Agriculture land",
+      "aerovision_index": 1
+    },
+    {
+      "rgb": [
+        255,
+        0,
+        255
+      ],
+      "deepglobe_label": "Rangeland",
+      "aerovision_index": 1
+    },
+    {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "deepglobe_label": "Barren land",
+      "aerovision_index": 1
+    },
+    {
+      "rgb": [
+        128,
+        128,
+        128
+      ],
+      "deepglobe_label": "Road",
+      "aerovision_index": 1
+    },
+    {
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "deepglobe_label": "Forest land",
+      "aerovision_index": 2
+    },
+    {
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "deepglobe_label": "Water",
+      "aerovision_index": 3
+    },
+    {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "deepglobe_label": "Unknown",
+      "aerovision_index": 4
+    }
+  ],
+  "trained_on": "Kaggle GPU P100",
+  "trained_at": "2026-03-16 23:24:58",
+  "final_miou": 0.6696333056456314,
+  "pixel_accuracy": 0.9370457145067007,
+  "per_class_iou": {
+    "Building": 0.7161576491628825,
+    "Land": 0.9206378493406847,
+    "Vegetation": 0.8204301775288382,
+    "Water": 0.8316120687918743,
+    "Unlabeled": 0.05932878340387771
+  },
+  "per_class_f1": {
+    "Building": 0.8346058994198443,
+    "Land": 0.9586792738222114,
+    "Vegetation": 0.9013585773913853,
+    "Water": 0.9080657230442536,
+    "Unlabeled": 0.11201202937944596
+  },
+  "normalization": "resnet50.preprocess_input",
+  "bugs_fixed": 13,
+  "road_class": "merged into Land (class 1) \u2014 Road has zero GT pixels in DeepGlobe"
+}

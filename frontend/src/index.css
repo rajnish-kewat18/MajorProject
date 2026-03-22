@@ -1,0 +1,117 @@
+/* ═══════════════════════════════════════════════════════════
+   AeroVision — Global Styles
+   Theme: Dark Aerospace / Satellite Intelligence
+   Fonts: Syne (headings) + DM Sans (body)
+═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* Core palette */
+  --bg-primary:    #080c14;
+  --bg-secondary:  #0d1520;
+  --bg-card:       #111d2e;
+  --bg-card-hover: #162238;
+  --border:        #1e3050;
+  --border-light:  #2a4060;
+
+  /* Brand accents */
+  --accent-blue:   #2980b9;
+  --accent-cyan:   #00d4ff;
+  --accent-green:  #27ae60;
+  --accent-orange: #e67e22;
+  --accent-red:    #e74c3c;
+  --accent-yellow: #f1c40f;
+
+  /* Text */
+  --text-primary:  #e8f0fe;
+  --text-secondary:#8ba8c8;
+  --text-muted:    #4a6480;
+
+  /* Land feature colours */
+  --col-background:  #555555;
+  --col-building:    #e74c3c;
+  --col-road:        #e67e22;
+  --col-water:       #2980b9;
+  --col-barren:      #f1c40f;
+  --col-forest:      #27ae60;
+  --col-agriculture: #a9dfbf;
+
+  /* Spacing & radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,212,255,0.05);
+  --shadow-glow: 0 0 30px rgba(41,128,185,0.2);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Background grid pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(41,128,185,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(41,128,185,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Syne', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+button {
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(41,128,185,0.3); }
+  50%       { box-shadow: 0 0 40px rgba(41,128,185,0.6); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.5s ease forwards;
+}
