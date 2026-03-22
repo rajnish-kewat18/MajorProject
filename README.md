@@ -1,160 +1,378 @@
-# AeroVision — M-01: Model Training
+# AeroVision
 
-## Overview
-This module trains a **U-Net with ResNet-50 encoder** on aerial
-imagery datasets to classify land features into 5 classes:
+AeroVision is an aerial land-feature analysis project with a FastAPI backend and a React + Vite frontend.
+It lets a user upload an aerial image, identify major land features, generate an annotated output image, request planning suggestions, and download a report.
 
-| Class | Colour |
-|-------|--------|
-| Building | Cyan |
-| Land | Yellow |
-| Vegetation | Green |
-| Water | Blue |
-| Road | Slate Grey |
+## What The Project Does
 
----
+Given an uploaded aerial image, the project currently:
 
-## Folder Structure
+- detects land features using a classical computer-vision pipeline
+- estimates percentage distribution for each supported class
+- generates an annotated image with visible feature masking
+- stores the latest analysis session
+- generates planning suggestions
+- prepares downloadable report content
+
+## Supported Land Features
+
+The current workflow is built around these 5 classes:
+
+- `Building`
+- `Land`
+- `Vegetation`
+- `Water`
+- `Road`
+
+## Current Architecture
+
+### Backend
+
+The backend is built with FastAPI and exposes API routes for:
+
+- health check
+- image prediction
+- suggestion generation
+- report download
+
+Important backend files:
+
+- [api/main.py](/d:/MajorProject/api/main.py)
+- [api/routes/predict.py](/d:/MajorProject/api/routes/predict.py)
+- [api/routes/suggest.py](/d:/MajorProject/api/routes/suggest.py)
+- [api/routes/download.py](/d:/MajorProject/api/routes/download.py)
+- [predict.py](/d:/MajorProject/predict.py)
+- [annotate.py](/d:/MajorProject/annotate.py)
+- [model_runtime.py](/d:/MajorProject/model_runtime.py)
+- [api/session.py](/d:/MajorProject/api/session.py)
+
+### Frontend
+
+The frontend is built with React, Vite, Zustand, Axios, and Recharts.
+
+It provides:
+
+- image upload
+- land-feature percentage cards
+- pie/bar charts
+- annotated image comparison
+- suggestions panel
+- report download UI
+
+Important frontend files:
+
+- [frontend/package.json](/d:/MajorProject/frontend/package.json)
+- [frontend/src/App.jsx](/d:/MajorProject/frontend/src/App.jsx)
+- [frontend/src/components/ImageUpload.jsx](/d:/MajorProject/frontend/src/components/ImageUpload.jsx)
+- [frontend/src/components/ClassificationResults.jsx](/d:/MajorProject/frontend/src/components/ClassificationResults.jsx)
+- [frontend/src/components/AnnotatedImageView.jsx](/d:/MajorProject/frontend/src/components/AnnotatedImageView.jsx)
+- [frontend/src/components/SuggestionsPanel.jsx](/d:/MajorProject/frontend/src/components/SuggestionsPanel.jsx)
+- [frontend/src/components/ReportDownload.jsx](/d:/MajorProject/frontend/src/components/ReportDownload.jsx)
+
+## Project Structure
+
+```text
+MajorProject/
+|-- api/
+|   |-- main.py
+|   |-- session.py
+|   `-- routes/
+|       |-- download.py
+|       |-- health.py
+|       |-- predict.py
+|       `-- suggest.py
+|-- frontend/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- constants/
+|   |   |-- services/
+|   |   `-- store/
+|   |-- index.html
+|   |-- package.json
+|   `-- vite.config.js
+|-- reports/
+|-- suggestions/
+|-- externalModels/
+|   `-- model_config.json
+|-- saved_model/
+|-- annotate.py
+|-- augment.py
+|-- evaluate.py
+|-- model_runtime.py
+|-- predict.py
+|-- predict_worker.py
+|-- train.py
+|-- requirements.txt
+`-- README.md
 ```
-aerovision/
-├── backend/
-│   ├── model/
-│   │   ├── train.py          ← Training pipeline (run this first)
-│   │   ├── evaluate.py       ← Evaluation pipeline (run after training)
-│   │   ├── predict.py        ← Inference module (used by M-03 API)
-│   │   ├── augment.py        ← Data augmentation helpers
-│   │   └── saved_model/      ← Best model weights saved here
-│   ├── data/
-│   │   ├── raw/              ← Place downloaded LoveDA dataset here
-│   │   └── processed/        ← Auto-generated train/val/test splits
-│   └── requirements.txt
-└── outputs/
-    └── evaluation/           ← Confusion matrix, curves, metrics saved here
-```
 
----
+## How The Workflow Runs
 
-## Step 1 — Install Dependencies
+### 1. Upload Image
+
+The user uploads an aerial image from the frontend.
+Accepted file types are handled in [api/routes/predict.py](/d:/MajorProject/api/routes/predict.py).
+
+### 2. Prediction
+
+The backend route `/api/predict`:
+
+- saves the uploaded image into `outputs/uploads`
+- calls [predict.py](/d:/MajorProject/predict.py)
+- creates a predicted class mask
+- computes class percentages
+
+### 3. Annotation
+
+[annotate.py](/d:/MajorProject/annotate.py) converts the predicted mask into an annotated output image by:
+
+- cleaning class regions
+- drawing land-feature overlays
+- drawing class boundaries
+- adding limited labels for dominant regions
+
+### 4. Result Display
+
+The frontend receives:
+
+- `predictions`
+- `class_names`
+- `num_classes`
+- `annotated_image_url`
+
+Then it renders:
+
+- class composition cards
+- pie chart
+- bar chart
+- original vs annotated image tabs
+
+### 5. Suggestions
+
+The suggestions layer uses the computed percentages to generate planning insights.
+This is handled mainly in [suggestions/gpt_agent.py](/d:/MajorProject/suggestions/gpt_agent.py).
+
+### 6. Report Download
+
+The report route collects the latest session information and generates downloadable output using the files in [reports](/d:/MajorProject/reports).
+
+## Detection Approach
+
+The current land-feature detection is not using the `.h5` model directly for inference.
+Instead, the active workflow uses a classical computer-vision detector in [predict.py](/d:/MajorProject/predict.py).
+
+This detector currently uses:
+
+- image resizing for analysis
+- feature extraction from RGB/HSV/texture/gradient signals
+- K-means clustering
+- heuristic class assignment
+- dedicated road extraction rules
+- vegetation recovery rules
+- morphological cleanup
+
+This approach was introduced because the provided `.h5` model had runtime compatibility issues in the current environment.
+
+## Setup Instructions
+
+### 1. Clone The Repository
 
 ```bash
-# Create a virtual environment (recommended)
+git clone https://github.com/rajnish-kewat18/MajorProject.git
+cd MajorProject
+```
+
+### 2. Create And Activate Virtual Environment
+
+Windows PowerShell:
+
+```powershell
 python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-
-# Install all dependencies
-pip install -r backend/requirements.txt
+.\venv\Scripts\Activate.ps1
 ```
 
----
+### 3. Install Backend Dependencies
 
-## Step 2 — Download the LoveDA Dataset
-
-1. Go to: https://www.kaggle.com/datasets/mohammedjaveed/loveda-dataset
-2. Download and extract the dataset
-3. Place the extracted folders inside `backend/data/raw/`
-
-Expected structure after extraction:
-```
-backend/data/raw/
-├── Train/
-│   ├── Urban/
-│   │   ├── images_png/
-│   │   └── masks_png/
-│   └── Rural/
-│       ├── images_png/
-│       └── masks_png/
-└── Val/
-    ├── Urban/
-    │   ├── images_png/
-    │   └── masks_png/
-    └── Rural/
-        ├── images_png/
-        └── masks_png/
+```powershell
+pip install -r requirements.txt
 ```
 
----
+If needed, you can also use:
 
-## Step 3 — Train the Model
-
-```bash
-cd aerovision
-python backend/model/train.py
+```powershell
+pip install -r requirements_fixed.txt
 ```
 
-**Training phases:**
-- **Phase 1** (30 epochs): Encoder frozen, only decoder trained
-- **Phase 2** (up to 100 epochs with early stopping): Full network fine-tuned
+### 4. Install Frontend Dependencies
 
-**Outputs:**
-- `backend/model/saved_model/best_model.h5` — best weights by val mIoU
-- `backend/model/saved_model/final_model.h5` — weights at end of training
-- `backend/model/saved_model/training_log.csv` — epoch-by-epoch metrics
-- `outputs/evaluation/loss_curve.png` — training/validation loss chart
-- `outputs/evaluation/miou_curve.png` — training/validation mIoU chart
-
----
-
-## Step 4 — Evaluate the Model
-
-```bash
-python backend/model/evaluate.py
+```powershell
+cd frontend
+npm install
+cd ..
 ```
 
-**Outputs saved to `outputs/evaluation/`:**
-- `confusion_matrix.png` — 7×7 normalised confusion matrix heatmap
-- `per_class_metrics.png` — Bar chart of Precision, Recall, F1, IoU per class
-- `evaluation_summary.json` — All metrics in JSON format
+### 5. Configure Environment Variables
 
-**Acceptance criterion (PRD Section 9):**
-- ✅ `mIoU >= 0.60` on the test set
+Create a `.env` file in the project root if you need API-backed suggestions.
 
----
+Example:
 
-## Step 5 — Run a Single Prediction
-
-```bash
-python backend/model/predict.py --image path/to/your_aerial_image.png
+```env
+GROQ_API_KEY=your_key_here
+OPENAI_API_KEY=your_key_here
 ```
 
-**Example output:**
+Do not commit `.env`.
+
+## Running The Project
+
+### Start The Backend
+
+From the project root:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+python -m uvicorn api.main:app --reload
+```
+
+Backend default URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Start The Frontend
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Frontend default URL:
+
+```text
+http://localhost:5173
+```
+
+## API Endpoints
+
+Main API routes:
+
+- `GET /api/health`
+- `POST /api/predict`
+- `GET /api/annotated-image`
+- `POST /api/suggest`
+- `GET /api/download-report`
+
+## Input And Output
+
+### Input
+
+Supported image formats:
+
+- `.jpg`
+- `.jpeg`
+- `.png`
+- `.tif`
+- `.tiff`
+
+Maximum upload size:
+
+- `20 MB`
+
+### Prediction Output Example
+
 ```json
 {
   "predictions": {
-    "Building":   22.4,
-    "Land":       31.7,
-    "Vegetation": 28.8,
-    "Water":      10.2,
-    "Road":        6.9
+    "Building": 7.06,
+    "Land": 25.41,
+    "Vegetation": 6.61,
+    "Water": 0.0,
+    "Road": 60.92
   },
-  "annotated_image_path": "outputs/annotated_result.png",
-  "mask_path": "outputs/pred_mask.npy"
+  "class_names": [
+    "Building",
+    "Land",
+    "Vegetation",
+    "Water",
+    "Road"
+  ],
+  "num_classes": 5,
+  "annotated_image_url": "/api/annotated-image"
 }
 ```
 
----
+### Generated Artifacts
 
-## Model Improvement (if mIoU < 0.65)
+The workflow can generate files inside `outputs/`, such as:
 
-Per PRD Section 4.1.10:
-1. Increase dropout rate to 0.4–0.5 in `train.py` → `CFG["dropout_rate"]`
-2. Try DeepLabV3+ — replace `build_unet_resnet50()` in `train.py`
-3. Enable test-time augmentation in `predict.py`
-4. Train with mixed precision: add `tf.keras.mixed_precision.set_global_policy("mixed_float16")`
+- uploaded images
+- `pred_mask.npy`
+- `pred_mask_colour.png`
+- `annotated_result.png`
 
----
+## Files Intentionally Not Pushed To GitHub
 
-## Environment Variables
+The GitHub repository does not include some large or sensitive files.
 
-Create a `.env` file in the project root (see `.env.example`):
+Excluded items include:
+
+- `DATASETS/`
+- `venv/`
+- `frontend/node_modules/`
+- `.env`
+- `outputs/`
+- `.h5` model files inside `externalModels/` and `saved_model/`
+
+That means the repo contains the source code, but not all heavy runtime assets.
+
+## Known Limitations
+
+- The current detector is heuristic, not a fully trained production segmentation model.
+- Accuracy depends heavily on image quality, lighting, shadows, and scene type.
+- Road/building/vegetation separation can still require tuning for different aerial views.
+- Suggestion generation may fail if the external LLM provider is unavailable or blocked by DNS/network issues.
+- The `.h5` model is not part of the pushed repository.
+
+## Common Issues
+
+### 1. Annotated Image Looks Distorted
+
+This was caused by square resizing in earlier versions.
+The current annotation flow keeps the original aspect ratio.
+
+### 2. Suggestion API Fails With `api.groq.com` Error
+
+That is usually a DNS or internet connectivity problem, not an image-analysis problem.
+
+### 3. Vegetation Or Roads Seem Missing
+
+This usually means the current heuristic thresholds need tuning for that image type.
+The relevant file is [predict.py](/d:/MajorProject/predict.py).
+
+### 4. Frontend Build Issues
+
+If `node_modules` is missing, run:
+
+```powershell
+cd frontend
+npm install
 ```
-OPENAI_API_KEY=your_key_here     # Required for M-05 (not used in M-01)
-```
 
-**Never commit `.env` to Git.** It is listed in `.gitignore`.
+## Future Improvements
 
----
+- replace heuristic detection with a stable trained segmentation model
+- add confusion matrix support using ground-truth masks
+- add a separate full segmentation-mask view
+- improve report generation
+- improve road/building/vegetation separation
+- support Git LFS for large model files
 
-## Next Module
+## Author
 
-Once M-01 is validated (mIoU ≥ 0.60, prediction dict verified), proceed to:
-**M-02 — Image Annotation** (`backend/annotation/annotate.py`)
+Repository:
+
+- https://github.com/rajnish-kewat18/MajorProject
